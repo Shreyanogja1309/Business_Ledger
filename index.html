@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Business Ledger</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --ink:#1B2A4A;
+  --ink-soft:#4A5A78;
+  --paper:#F7F4EC;
+  --paper-deep:#EEE8D8;
+  --rule:#D9D2BE;
+  --brass:#B8912F;
+  --brass-deep:#8f701f;
+  --rust:#C15B3A;
+  --rust-bg:#F7E4DB;
+  --sage:#4F7A55;
+  --sage-bg:#E4EEE1;
+  --shadow: rgba(27,42,74,0.25);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: radial-gradient(circle at 20% 10%, #26375c 0%, var(--ink) 55%, #101c33 100%);
+  font-family:'IBM Plex Sans', sans-serif;
+  color: var(--ink);
+  padding: 28px 16px;
+  min-height:100vh;
+}
+
+.ledger{
+  max-width:1120px;
+  margin:0 auto;
+  background:var(--paper);
+  border-radius:6px;
+  box-shadow: 0 30px 70px var(--shadow), 0 0 0 1px rgba(255,255,255,0.04);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  min-height: 680px;
+}
+
+.ledger-header{
+  background:var(--ink);
+  color:var(--paper);
+  padding: 22px 28px;
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  flex-wrap:wrap;
+  border-bottom: 4px solid var(--brass);
+}
+.ledger-header .name-input{
+  background:transparent;
+  border:none;
+  color:var(--paper);
+  font-family:'Zilla Slab', serif;
+  font-size:26px;
+  font-weight:700;
+  border-bottom:2px dashed transparent;
+  padding:2px 0;
+  max-width: 60vw;
+}
+.ledger-header .name-input:focus{outline:none; border-bottom-color:var(--brass);}
+.ledger-header .tagline{font-family:'IBM Plex Mono', monospace; font-size:12px; opacity:0.55; letter-spacing:0.06em;}
+
+.body-wrap{display:flex; flex:1; min-height:0;}
+
+.tabs{
+  width:190px;
+  background:var(--paper-deep);
+  border-right:1px solid var(--rule);
+  padding-top:18px;
+  flex-shrink:0;
+}
+.tab-btn{
+  display:flex; align-items:center; gap:10px;
+  width:100%; text-align:left;
+  padding:14px 18px;
+  border:none; background:none;
+  font-family:'IBM Plex Sans';
+  font-size:14px; font-weight:500;
+  color:var(--ink-soft);
+  cursor:pointer;
+  position:relative;
+}
+.tab-btn .dot{width:7px;height:7px; background:var(--rule); flex-shrink:0;}
+.tab-btn.active{background:var(--paper); color:var(--ink); font-weight:600;}
+.tab-btn.active .dot{background:var(--brass);}
+.tab-btn.active::after{content:''; position:absolute; right:-1px; top:0; bottom:0; width:4px; background:var(--brass);}
+.tab-btn:hover:not(.active){color:var(--ink);}
+
+.content{flex:1; padding:26px 30px; overflow-y:auto;}
+
+h2.section-title{
+  font-family:'Zilla Slab', serif;
+  font-size:22px;
+  margin:0 0 4px 0;
+  color:var(--ink);
+}
+.section-sub{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11.5px;
+  color:var(--ink-soft);
+  margin:0 0 20px 0;
+  letter-spacing:0.03em;
+}
+
+.row-between{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+
+button.primary{
+  background:var(--ink);
+  color:var(--paper);
+  border:none;
+  padding:10px 18px;
+  font-family:'IBM Plex Sans'; font-weight:600; font-size:13.5px;
+  border-radius:3px;
+  cursor:pointer;
+  transition: background .15s;
+}
+button.primary:hover{background:var(--brass-deep);}
+button.ghost{
+  background:none; border:1px solid var(--rule); color:var(--ink-soft);
+  padding:6px 12px; border-radius:3px; font-size:12.5px; cursor:pointer; font-family:'IBM Plex Sans';
+}
+button.ghost:hover{border-color:var(--ink-soft); color:var(--ink);}
+button.text-btn{background:none;border:none;color:var(--ink-soft); cursor:pointer; font-size:12.5px; text-decoration:underline; padding:0; font-family:'IBM Plex Sans';}
+button.text-btn.danger{color:var(--rust);}
+
+/* stat cards */
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:28px;}
+.stat-card{
+  background:var(--paper);
+  border-top:3px solid var(--brass);
+  box-shadow: 0 1px 4px rgba(27,42,74,0.08);
+  padding:14px 16px;
+  border-radius:2px;
+}
+.stat-card .num{font-family:'IBM Plex Mono'; font-size:26px; font-weight:600; color:var(--ink);}
+.stat-card .lbl{font-size:11.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
+.stat-card.warn{border-top-color:var(--rust);}
+.stat-card.warn .num{color:var(--rust);}
+
+.panel{
+  background:var(--paper);
+  border-radius:2px;
+  box-shadow: 0 1px 4px rgba(27,42,74,0.08);
+  padding: 18px 20px;
+}
+.panel + .panel{margin-top:18px;}
+.panel h3{font-family:'Zilla Slab'; font-size:16px; margin:0 0 12px 0;}
+
+table{width:100%; border-collapse:collapse; font-size:13.5px;}
+thead th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.07em;
+  color:var(--ink-soft); padding:0 8px 8px 8px; border-bottom:2px solid var(--ink);
+}
+tbody td{padding:11px 8px; border-bottom:1px solid var(--rule); vertical-align:middle;}
+tbody tr:hover{background:rgba(184,145,47,0.06);}
+.num{font-family:'IBM Plex Mono'; text-align:right; white-space:nowrap;}
+.empty-row td{color:var(--ink-soft); font-style:italic; text-align:center; padding:24px 8px;}
+
+.badge{display:inline-block; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:600; font-family:'IBM Plex Mono';}
+.badge.paid{background:var(--sage-bg); color:var(--sage);}
+.badge.pending{background:var(--rust-bg); color:var(--rust);}
+.badge.low{background:var(--rust-bg); color:var(--rust);}
+.badge.ok{background:var(--sage-bg); color:var(--sage);}
+
+.actions-cell{white-space:nowrap; text-align:right;}
+.actions-cell button{margin-left:10px;}
+
+/* slide-in card form */
+.overlay{
+  position:fixed; inset:0; background:rgba(16,28,51,0.55);
+  display:none; align-items:stretch; justify-content:flex-end; z-index:50;
+}
+.overlay.open{display:flex;}
+.card-form{
+  width:380px; max-width:92vw;
+  background:var(--paper);
+  height:100%;
+  padding:26px 26px 30px 26px;
+  overflow-y:auto;
+  box-shadow: -8px 0 30px rgba(0,0,0,0.25);
+  border-left:4px solid var(--brass);
+}
+.card-form h3{font-family:'Zilla Slab'; font-size:20px; margin:0 0 4px 0;}
+.card-form .sub{font-family:'IBM Plex Mono'; font-size:11px; color:var(--ink-soft); margin-bottom:20px;}
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.04em;}
+.field input, .field select, .field textarea{
+  width:100%; padding:9px 10px; border:1px solid var(--rule); border-radius:3px;
+  font-family:'IBM Plex Sans'; font-size:14px; background:#fff;
+}
+.field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--brass);}
+.field textarea{resize:vertical; min-height:60px;}
+.form-actions{display:flex; gap:10px; margin-top:22px;}
+.form-actions button{flex:1;}
+
+.activity-item{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--rule); font-size:13.5px;}
+.activity-item:last-child{border-bottom:none;}
+.activity-item .who{font-weight:600;}
+.activity-item .when{color:var(--ink-soft); font-family:'IBM Plex Mono'; font-size:11.5px;}
+
+.loading-note{font-family:'IBM Plex Mono'; font-size:12px; color:var(--ink-soft); padding:40px; text-align:center;}
+
+@media (max-width: 720px){
+  .body-wrap{flex-direction:column;}
+  .tabs{width:100%; display:flex; padding-top:0; overflow-x:auto; border-right:none; border-bottom:1px solid var(--rule);}
+  .tab-btn{width:auto; white-space:nowrap;}
+  .tab-btn.active::after{right:0; left:0; top:auto; bottom:-1px; height:3px; width:auto;}
+  .content{padding:20px;}
+  .card-form{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="ledger">
+  <div class="ledger-header">
+    <input class="name-input" id="bizName" value="My Business" spellcheck="false" />
+    <span class="tagline">OPERATIONS LEDGER</span>
+  </div>
+
+  <div class="body-wrap">
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="overview"><span class="dot"></span>Overview</button>
+      <button class="tab-btn" data-tab="customers"><span class="dot"></span>Customers</button>
+      <button class="tab-btn" data-tab="inventory"><span class="dot"></span>Inventory</button>
+      <button class="tab-btn" data-tab="sales"><span class="dot"></span>Sales</button>
+    </div>
+
+    <div class="content" id="content">
+      <div class="loading-note">Opening the ledger…</div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card-form" id="cardForm"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'ledger-state';
+let state = { businessName: 'My Business', customers: [], inventory: [], sales: [] };
+let activeTab = 'overview';
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmtMoney(n){ return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:0}); }
+function fmtDate(d){ if(!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      state = Object.assign({businessName:'My Business', customers:[], inventory:[], sales:[]}, parsed);
+    }
+  }catch(e){
+    // no existing data yet, keep defaults
+  }
+  document.getElementById('bizName').value = state.businessName || 'My Business';
+  render();
+}
+
+async function saveState(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){
+    console.error('Could not save', e);
+  }
+}
+
+document.getElementById('bizName').addEventListener('change', (e)=>{
+  state.businessName = e.target.value || 'My Business';
+  saveState();
+});
+
+document.getElementById('tabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
+  render();
+});
+
+function render(){
+  const content = document.getElementById('content');
+  if(activeTab==='overview') content.innerHTML = renderOverview();
+  else if(activeTab==='customers') content.innerHTML = renderCustomers();
+  else if(activeTab==='inventory') content.innerHTML = renderInventory();
+  else if(activeTab==='sales') content.innerHTML = renderSales();
+  attachContentHandlers();
+}
+
+function renderOverview(){
+  const totalCustomers = state.customers.length;
+  const totalStock = state.inventory.reduce((s,i)=>s+Number(i.qty||0),0);
+  const lowStock = state.inventory.filter(i=>Number(i.qty||0) <= Number(i.threshold||5));
+  const now = new Date();
+  const revenueThisMonth = state.sales.filter(s=>{
+    const d = new Date(s.date);
+    return s.status==='paid' && d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  }).reduce((sum,s)=>sum+Number(s.amount||0),0);
+  const outstanding = state.sales.filter(s=>s.status==='pending').reduce((sum,s)=>sum+Number(s.amount||0),0);
+
+  const recent = [...state.sales].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,6);
+
+  return `
+    <h2 class="section-title">Overview</h2>
+    <p class="section-sub">A quick read on where things stand today</p>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">${totalCustomers}</div><div class="lbl">Customers</div></div>
+      <div class="stat-card"><div class="num">${totalStock}</div><div class="lbl">Units in stock</div></div>
+      <div class="stat-card ${lowStock.length ? 'warn':''}"><div class="num">${lowStock.length}</div><div class="lbl">Low on stock</div></div>
+      <div class="stat-card"><div class="num">${fmtMoney(revenueThisMonth)}</div><div class="lbl">Revenue this month</div></div>
+      <div class="stat-card ${outstanding ? 'warn':''}"><div class="num">${fmtMoney(outstanding)}</div><div class="lbl">Outstanding</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent sales</h3>
+      ${recent.length ? recent.map(s=>`
+        <div class="activity-item">
+          <div><span class="who">${escapeHtml(s.customerName||'Walk-in')}</span> — ${escapeHtml(s.description||'Sale')}</div>
+          <div style="text-align:right;">
+            <div class="num">${fmtMoney(s.amount)}</div>
+            <div class="when">${fmtDate(s.date)}</div>
+          </div>
+        </div>
+      `).join('') : `<p class="section-sub" style="margin:0;">No sales recorded yet. Add one from the Sales tab.</p>`}
+    </div>
+
+    ${lowStock.length ? `
+    <div class="panel">
+      <h3>Needs restocking</h3>
+      ${lowStock.map(i=>`
+        <div class="activity-item">
+          <div><span class="who">${escapeHtml(i.name)}</span> — ${escapeHtml(i.sku||'')}</div>
+          <div class="num">${i.qty} left</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+  `;
+}
+
+function renderCustomers(){
+  const rows = state.customers;
+  return `
+    <div class="row-between">
+      <div><h2 class="section-title">Customers</h2><p class="section-sub">${rows.length} on file</p></div>
+      <button class="primary" data-action="add-customer">+ Add customer</button>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map(c=>`
+            <tr>
+              <td>${escapeHtml(c.name)}</td>
+              <td>${escapeHtml(c.phone||'—')}</td>
+              <td>${escapeHtml(c.email||'—')}</td>
+              <td>${escapeHtml(c.notes||'—')}</td>
+              <td class="actions-cell">
+                <button class="text-btn" data-action="edit-customer" data-id="${c.id}">Edit</button>
+                <button class="text-btn danger" data-action="delete-customer" data-id="${c.id}">Remove</button>
+              </td>
+            </tr>
+          `).join('') : `<tr class="empty-row"><td colspan="5">No customers yet — add your first one above.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderInventory(){
+  const rows = state.inventory;
+  return `
+    <div class="row-between">
+      <div><h2 class="section-title">Inventory</h2><p class="section-sub">${rows.length} products tracked</p></div>
+      <button class="primary" data-action="add-item">+ Add product</button>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Product</th><th>SKU</th><th class="num">Qty</th><th class="num">Price</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map(i=>{
+            const low = Number(i.qty||0) <= Number(i.threshold||5);
+            return `
+            <tr>
+              <td>${escapeHtml(i.name)}</td>
+              <td>${escapeHtml(i.sku||'—')}</td>
+              <td class="num">${i.qty}</td>
+              <td class="num">${fmtMoney(i.price)}</td>
+              <td><span class="badge ${low?'low':'ok'}">${low?'Low stock':'In stock'}</span></td>
+              <td class="actions-cell">
+                <button class="text-btn" data-action="edit-item" data-id="${i.id}">Edit</button>
+                <button class="text-btn danger" data-action="delete-item" data-id="${i.id}">Remove</button>
+              </td>
+            </tr>`;
+          }).join('') : `<tr class="empty-row"><td colspan="6">No products yet — add your first one above.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderSales(){
+  const rows = [...state.sales].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  return `
+    <div class="row-between">
+      <div><h2 class="section-title">Sales &amp; invoices</h2><p class="section-sub">${rows.length} entries</p></div>
+      <button class="primary" data-action="add-sale">+ Record sale</button>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Date</th><th>Customer</th><th>Description</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map(s=>`
+            <tr>
+              <td>${fmtDate(s.date)}</td>
+              <td>${escapeHtml(s.customerName||'Walk-in')}</td>
+              <td>${escapeHtml(s.description||'—')}</td>
+              <td class="num">${fmtMoney(s.amount)}</td>
+              <td><span class="badge ${s.status==='paid'?'paid':'pending'}">${s.status==='paid'?'Paid':'Pending'}</span></td>
+              <td class="actions-cell">
+                ${s.status!=='paid' ? `<button class="text-btn" data-action="mark-paid" data-id="${s.id}">Mark paid</button>`:''}
+                <button class="text-btn" data-action="edit-sale" data-id="${s.id}">Edit</button>
+                <button class="text-btn danger" data-action="delete-sale" data-id="${s.id}">Remove</button>
+              </td>
+            </tr>
+          `).join('') : `<tr class="empty-row"><td colspan="6">No sales recorded yet — record your first one above.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---- form / overlay handling ---- */
+function openOverlay(html){
+  document.getElementById('cardForm').innerHTML = html;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeOverlay(){
+  document.getElementById('overlay').classList.remove('open');
+}
+document.getElementById('overlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'overlay') closeOverlay();
+});
+
+function customerOptions(selectedId){
+  return state.customers.map(c=>`<option value="${c.id}" ${c.id===selectedId?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+}
+
+function attachContentHandlers(){
+  document.getElementById('content').addEventListener('click', onContentClick, {once:true});
+}
+
+function onContentClick(e){
+  const btn = e.target.closest('button[data-action]');
+  document.getElementById('content').addEventListener('click', onContentClick, {once:true});
+  if(!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+
+  if(action==='add-customer') openCustomerForm();
+  else if(action==='edit-customer') openCustomerForm(state.customers.find(c=>c.id===id));
+  else if(action==='delete-customer'){ state.customers = state.customers.filter(c=>c.id!==id); saveState(); render(); }
+
+  else if(action==='add-item') openItemForm();
+  else if(action==='edit-item') openItemForm(state.inventory.find(i=>i.id===id));
+  else if(action==='delete-item'){ state.inventory = state.inventory.filter(i=>i.id!==id); saveState(); render(); }
+
+  else if(action==='add-sale') openSaleForm();
+  else if(action==='edit-sale') openSaleForm(state.sales.find(s=>s.id===id));
+  else if(action==='delete-sale'){ state.sales = state.sales.filter(s=>s.id!==id); saveState(); render(); }
+  else if(action==='mark-paid'){ const s = state.sales.find(s=>s.id===id); if(s){ s.status='paid'; saveState(); render(); } }
+}
+
+function openCustomerForm(existing){
+  const isEdit = !!existing;
+  openOverlay(`
+    <h3>${isEdit?'Edit customer':'Add customer'}</h3>
+    <p class="sub">${isEdit?'Update their details':'Keep in touch with who you serve'}</p>
+    <div class="field"><label>Name</label><input id="f-name" value="${isEdit?escapeHtml(existing.name):''}" /></div>
+    <div class="field"><label>Phone</label><input id="f-phone" value="${isEdit?escapeHtml(existing.phone||''):''}" /></div>
+    <div class="field"><label>Email</label><input id="f-email" value="${isEdit?escapeHtml(existing.email||''):''}" /></div>
+    <div class="field"><label>Notes</label><textarea id="f-notes">${isEdit?escapeHtml(existing.notes||''):''}</textarea></div>
+    <div class="form-actions">
+      <button class="ghost" id="f-cancel">Cancel</button>
+      <button class="primary" id="f-save">${isEdit?'Save changes':'Add customer'}</button>
+    </div>
+  `);
+  document.getElementById('f-cancel').onclick = closeOverlay;
+  document.getElementById('f-save').onclick = ()=>{
+    const name = document.getElementById('f-name').value.trim();
+    if(!name){ document.getElementById('f-name').focus(); return; }
+    const data = {
+      id: isEdit? existing.id : uid(),
+      name,
+      phone: document.getElementById('f-phone').value.trim(),
+      email: document.getElementById('f-email').value.trim(),
+      notes: document.getElementById('f-notes').value.trim()
+    };
+    if(isEdit){ Object.assign(existing, data); }
+    else state.customers.push(data);
+    saveState(); closeOverlay(); render();
+  };
+}
+
+function openItemForm(existing){
+  const isEdit = !!existing;
+  openOverlay(`
+    <h3>${isEdit?'Edit product':'Add product'}</h3>
+    <p class="sub">${isEdit?'Update stock details':'Track what you sell'}</p>
+    <div class="field"><label>Product name</label><input id="f-name" value="${isEdit?escapeHtml(existing.name):''}" /></div>
+    <div class="field"><label>SKU (optional)</label><input id="f-sku" value="${isEdit?escapeHtml(existing.sku||''):''}" /></div>
+    <div class="field"><label>Quantity in stock</label><input id="f-qty" type="number" min="0" value="${isEdit?existing.qty:0}" /></div>
+    <div class="field"><label>Price (₹)</label><input id="f-price" type="number" min="0" step="0.01" value="${isEdit?existing.price:0}" /></div>
+    <div class="field"><label>Low-stock alert below</label><input id="f-threshold" type="number" min="0" value="${isEdit?(existing.threshold ?? 5):5}" /></div>
+    <div class="form-actions">
+      <button class="ghost" id="f-cancel">Cancel</button>
+      <button class="primary" id="f-save">${isEdit?'Save changes':'Add product'}</button>
+    </div>
+  `);
+  document.getElementById('f-cancel').onclick = closeOverlay;
+  document.getElementById('f-save').onclick = ()=>{
+    const name = document.getElementById('f-name').value.trim();
+    if(!name){ document.getElementById('f-name').focus(); return; }
+    const data = {
+      id: isEdit? existing.id : uid(),
+      name,
+      sku: document.getElementById('f-sku').value.trim(),
+      qty: Number(document.getElementById('f-qty').value||0),
+      price: Number(document.getElementById('f-price').value||0),
+      threshold: Number(document.getElementById('f-threshold').value||5)
+    };
+    if(isEdit){ Object.assign(existing, data); }
+    else state.inventory.push(data);
+    saveState(); closeOverlay(); render();
+  };
+}
+
+function openSaleForm(existing){
+  const isEdit = !!existing;
+  openOverlay(`
+    <h3>${isEdit?'Edit sale':'Record sale'}</h3>
+    <p class="sub">${isEdit?'Update this entry':'Log a sale or invoice'}</p>
+    <div class="field">
+      <label>Customer</label>
+      <select id="f-customer">
+        <option value="">Walk-in / no account</option>
+        ${customerOptions(existing?existing.customerId:null)}
+      </select>
+    </div>
+    <div class="field"><label>Description</label><input id="f-desc" value="${isEdit?escapeHtml(existing.description||''):''}" placeholder="e.g. 2x Blue mugs"/></div>
+    <div class="field"><label>Amount (₹)</label><input id="f-amount" type="number" min="0" step="0.01" value="${isEdit?existing.amount:''}" /></div>
+    <div class="field"><label>Date</label><input id="f-date" type="date" value="${isEdit?existing.date:todayStr()}" /></div>
+    <div class="field">
+      <label>Status</label>
+      <select id="f-status">
+        <option value="paid" ${isEdit && existing.status==='paid'?'selected':''}>Paid</option>
+        <option value="pending" ${!isEdit || existing.status==='pending'?'selected':''}>Pending</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="ghost" id="f-cancel">Cancel</button>
+      <button class="primary" id="f-save">${isEdit?'Save changes':'Record sale'}</button>
+    </div>
+  `);
+  document.getElementById('f-cancel').onclick = closeOverlay;
+  document.getElementById('f-save').onclick = ()=>{
+    const amount = Number(document.getElementById('f-amount').value||0);
+    const custSelect = document.getElementById('f-customer');
+    const custId = custSelect.value;
+    const cust = state.customers.find(c=>c.id===custId);
+    const data = {
+      id: isEdit? existing.id : uid(),
+      customerId: custId || null,
+      customerName: cust ? cust.name : 'Walk-in',
+      description: document.getElementById('f-desc').value.trim(),
+      amount,
+      date: document.getElementById('f-date').value || todayStr(),
+      status: document.getElementById('f-status').value
+    };
+    if(isEdit){ Object.assign(existing, data); }
+    else state.sales.push(data);
+    saveState(); closeOverlay(); render();
+  };
+}
+
+loadState();
+</script>
+</body>
+</html>
